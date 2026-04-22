@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<style>
+    canvas {
+        border: 1px solid black;
+        background: rgb(231, 211, 211);
+    }
+</style>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula animação - 01</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.slim.js"
+        integrity="sha256-UgvvN8vBkgO0luPSUl2s8TIlOSYRoGFAX4jlCIm9Adc=" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <canvas id="quadro" width="600" height="600"></canvas>
+    <button id="btnX">Eixo X</button>
+    <button id="btnY">Eixo Y</button>
+    <script>
+        $().ready(function () {
+            var canvas = $("#quadro")[0]; // ou document.getElementById("quadro")
+            var ctx = canvas.getContext("2d");
+            velocidadeX = 6;
+            velocidadeY = 6;
+            var obj = {
+                x: 1,
+                y: 1,
+                vx: velocidadeX,
+                vy: velocidadeY,
+                cor: "red"
+            }
+            function apagaTela() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            function verificaLimiteCanvas() {
+                if (obj.x <= 0) {
+                    obj.vx = obj.vx * -1;
+                }
+                if (obj.y <= 0) {
+                    obj.vy = obj.vy * -1;
+                }
+                if (obj.x + 20 >= canvas.width) {
+                    obj.vx = obj.vx * -1;
+                }
+                if (obj.y + 20 >= canvas.height) {
+                    obj.vy = obj.vy * -1;
+                }
+            }
+            function animacao() {
+                //apaga tela
+                apagaTela();
+                //atualizar parametros obj
+                obj.x = obj.x + obj.vx;
+                obj.y = obj.y + obj.vy;
+                //limites canvas
+                verificaLimiteCanvas();
+                //desenhar tela
+                ctx.fillStyle = obj.cor;
+                ctx.fillRect(obj.x, obj.y, 20, 20);
+                // "laço de repetição"
+                requestAnimationFrame(animacao);
+            }
+            animacao();
+            $("#btnX").click(function () {
+                obj.vx = obj.vx * -1;
+            });
+            $("#btnY").click(function () {
+                obj.vy = obj.vy * -1;
+            });
+            $(document).keydown(function (e) {
+                //console.log(e.which);
+
+                //esquerda 37
+                if (e.which == 37) {
+                    obj.vx = - velocidadeX;
+                    obj.vy = 0;
+                }
+                //direita 39
+                if (e.which == 39) {
+                    obj.vx = + velocidadeX;
+                    obj.vy = 0;
+                }
+                //cima 38
+                if (e.which == 38) {
+                    obj.vx = 0;
+                    obj.vy = - velocidadeY;
+                }
+                //baixo 40
+                if (e.which == 40) {
+                    obj.vx = 0;
+                    obj.vy = + velocidadeY;
+                }
+            })
+        });
+    </script>
+</body>
+
+</html>
