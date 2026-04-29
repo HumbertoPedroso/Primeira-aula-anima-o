@@ -1,101 +1,163 @@
 <!DOCTYPE html>
+
 <style>
     canvas {
         border: 1px solid black;
         background: rgb(231, 211, 211);
     }
 </style>
-<html lang="en">
 
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aula animação - 01</title>
-    <script src="https://code.jquery.com/jquery-3.7.1.slim.js"
-        integrity="sha256-UgvvN8vBkgO0luPSUl2s8TIlOSYRoGFAX4jlCIm9Adc=" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.slim.js"></script>
 </head>
 
 <body>
     <canvas id="quadro" width="600" height="600"></canvas>
+
+    <!-- Botões para inverter movimento -->
     <button id="btnX">Eixo X</button>
     <button id="btnY">Eixo Y</button>
+
     <script>
-        $().ready(function () {
-            var canvas = $("#quadro")[0]; // ou document.getElementById("quadro")
-            var ctx = canvas.getContext("2d");
-            velocidadeX = 6;
-            velocidadeY = 6;
-            var obj = {
-                x: 1,
-                y: 1,
-                vx: velocidadeX,
-                vy: velocidadeY,
-                cor: "red"
+    // Executa quando o documento estiver pronto
+    $().ready(function () {
+
+        // Pega o canvas pelo ID
+        var canvas = $("#quadro")[0];
+
+        // Define o contexto 2D (onde vamos desenhar)
+        var ctx = canvas.getContext("2d");
+
+        // Quantidade de quadrados
+        var quantidade = 20;
+
+        // Tamanho de cada quadrado
+        var tamanho = 40;
+
+        // Array que vai guardar os objetos (quadrados)
+        var objetos = [];
+
+        // Cria os quadrados com valores aleatórios
+        for (let i = 0; i < quantidade; i++) {
+            objetos.push({
+                // Posição X aleatória dentro do canvas
+                x: Math.random() * (canvas.width - tamanho),
+
+                // Posição Y aleatória
+                y: Math.random() * (canvas.height - tamanho),
+
+                // Velocidade no eixo X (pode ser negativa ou positiva)
+                vx: (Math.random() - 0.5) * 8,
+
+                // Velocidade no eixo Y
+                vy: (Math.random() - 0.5) * 8,
+
+                // Cor aleatória usando HSL
+                cor: `hsl(${Math.random() * 360}, 100%, 50%)`
+            });
+        }
+
+        // Função para limpar a tela
+        function apagaTela() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Verifica colisão com as bordas do canvas
+        function verificaLimite(obj) {
+
+            // Se bateu na esquerda ou direita
+            if (obj.x <= 0 || obj.x + tamanho >= canvas.width) {
+                obj.vx *= -1; // inverte direção X
             }
-            function apagaTela() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Se bateu no topo ou base
+            if (obj.y <= 0 || obj.y + tamanho >= canvas.height) {
+                obj.vy *= -1; // inverte direção Y
             }
-            function verificaLimiteCanvas() {
-                if (obj.x <= 0) {
-                    obj.vx = obj.vx * -1;
-                }
-                if (obj.y <= 0) {
-                    obj.vy = obj.vy * -1;
-                }
-                if (obj.x + 20 >= canvas.width) {
-                    obj.vx = obj.vx * -1;
-                }
-                if (obj.y + 20 >= canvas.height) {
-                    obj.vy = obj.vy * -1;
-                }
-            }
-            function animacao() {
-                //apaga tela
-                apagaTela();
-                //atualizar parametros obj
-                obj.x = obj.x + obj.vx;
-                obj.y = obj.y + obj.vy;
-                //limites canvas
-                verificaLimiteCanvas();
-                //desenhar tela
+        }
+
+        // Função principal da animação
+        function animacao() {
+
+            // Limpa o frame anterior
+            apagaTela();
+
+            // Percorre todos os objetos
+            objetos.forEach(function (obj) {
+
+                // Atualiza a posição com base na velocidade
+                obj.x += obj.vx;
+                obj.y += obj.vy;
+
+                // Verifica colisão com bordas
+                verificaLimite(obj);
+
+                // Define a cor do quadrado
                 ctx.fillStyle = obj.cor;
-                ctx.fillRect(obj.x, obj.y, 20, 20);
-                // "laço de repetição"
-                requestAnimationFrame(animacao);
-            }
-            animacao();
-            $("#btnX").click(function () {
-                obj.vx = obj.vx * -1;
-            });
-            $("#btnY").click(function () {
-                obj.vy = obj.vy * -1;
-            });
-            $(document).keydown(function (e) {
-                //console.log(e.which);
 
-                //esquerda 37
-                if (e.which == 37) {
-                    obj.vx = - velocidadeX;
-                    obj.vy = 0;
-                }
-                //direita 39
-                if (e.which == 39) {
-                    obj.vx = + velocidadeX;
-                    obj.vy = 0;
-                }
-                //cima 38
-                if (e.which == 38) {
-                    obj.vx = 0;
-                    obj.vy = - velocidadeY;
-                }
-                //baixo 40
-                if (e.which == 40) {
-                    obj.vx = 0;
-                    obj.vy = + velocidadeY;
-                }
-            })
+                // Desenha o quadrado
+                ctx.fillRect(obj.x, obj.y, tamanho, tamanho);
+            });
+
+            // Chama a animação novamente (loop infinito)
+            requestAnimationFrame(animacao);
+        }
+
+        // Inicia a animação
+        animacao();
+
+        // Evento de clique no botão "Eixo X"
+        $("#btnX").click(function () {
+            // Inverte a velocidade X de todos os objetos
+            objetos.forEach(obj => obj.vx *= -1);
         });
-    </script>
-</body>
 
+        // Evento de clique no botão "Eixo Y"
+        $("#btnY").click(function () {
+            // Inverte a velocidade Y de todos os objetos
+            objetos.forEach(obj => obj.vy *= -1);
+        });
+
+        // Evento de tecla pressionada
+        $(document).keydown(function (e) {
+
+            // Seta esquerda (código 37)
+            if (e.which == 37) {
+                objetos.forEach(obj => {
+                    obj.vx = -5; // move para esquerda
+                    obj.vy = 0;  // para movimento vertical
+                });
+            }
+
+            // Seta direita (39)
+            if (e.which == 39) {
+                objetos.forEach(obj => {
+                    obj.vx = 5;  // move para direita
+                    obj.vy = 0;
+                });
+            }
+
+            // Seta cima (38)
+            if (e.which == 38) {
+                objetos.forEach(obj => {
+                    obj.vx = 0;
+                    obj.vy = -5; // move para cima
+                });
+            }
+
+            // Seta baixo (40)
+            if (e.which == 40) {
+                objetos.forEach(obj => {
+                    obj.vx = 0;
+                    obj.vy = 5; // move para baixo
+                });
+            }
+        });
+    });
+</script>
+</body>
 </html>
