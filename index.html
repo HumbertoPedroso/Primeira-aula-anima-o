@@ -1,163 +1,131 @@
 <!DOCTYPE html>
-
-<style>
-    canvas {
-        border: 1px solid black;
-        background: rgb(231, 211, 211);
-    }
-</style>
-
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aula animação - 01</title>
-    <script src="https://code.jquery.com/jquery-3.7.1.slim.js"></script>
+    <title>Document</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.slim.min.js" integrity="sha256-kmHvs0B+OpCW5GVHUNjv9rOmY0IvSIRcf7zGUDTDQM8=" crossorigin="anonymous"></script>
+    <style>
+        canvas{
+            border: 1px, black;
+            background-color: bisque;
+        }
+    </style>
 </head>
-
 <body>
     <canvas id="quadro" width="600" height="600"></canvas>
-
-    <!-- Botões para inverter movimento -->
-    <button id="btnX">Eixo X</button>
-    <button id="btnY">Eixo Y</button>
-
     <script>
-    // Executa quando o documento estiver pronto
-    $().ready(function () {
+        $(document).ready(function(){
+            var canvas = $("#quadro")[0];
+            var ctx = canvas.getContext("2d");
+            var snake = [];
+            var velocidade = 2;
+            var frame;
+            var comida = {
+                x: Math.floor(Math.random()*canvas.width) - 20,
+                y: Math.floor(Math.random()*canvas.height) - 20,
+                cor: "red",
+                desenha: function(){
+                    ctx.fillStyle = this.cor;
+                    ctx.fillRect(this.x,this.y,20,20);
+                }
+            }
+            function colisao(q1, q2){
+                var t1 = q1.y;
+                var t2 = q2.y;
+                var e1 = q1.x;
+                var e2 = q2.x;
+                var b1 = q1.y+20;
+                var b2 = q2.y+20;
+                var d1 = q1.x+20;
+                var d2 = q2.x+20;
+                if(b1>t2&&t1<b2&&d2>e1&&e2<d1){
+                    return true;
+                }
+                else{
+                    return false;
+                }
 
-        // Pega o canvas pelo ID
-        var canvas = $("#quadro")[0];
-
-        // Define o contexto 2D (onde vamos desenhar)
-        var ctx = canvas.getContext("2d");
-
-        // Quantidade de quadrados
-        var quantidade = 20;
-
-        // Tamanho de cada quadrado
-        var tamanho = 40;
-
-        // Array que vai guardar os objetos (quadrados)
-        var objetos = [];
-
-        // Cria os quadrados com valores aleatórios
-        for (let i = 0; i < quantidade; i++) {
-            objetos.push({
-                // Posição X aleatória dentro do canvas
-                x: Math.random() * (canvas.width - tamanho),
-
-                // Posição Y aleatória
-                y: Math.random() * (canvas.height - tamanho),
-
-                // Velocidade no eixo X (pode ser negativa ou positiva)
-                vx: (Math.random() - 0.5) * 8,
-
-                // Velocidade no eixo Y
-                vy: (Math.random() - 0.5) * 8,
-
-                // Cor aleatória usando HSL
-                cor: `hsl(${Math.random() * 360}, 100%, 50%)`
-            });
-        }
-
-        // Função para limpar a tela
-        function apagaTela() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-
-        // Verifica colisão com as bordas do canvas
-        function verificaLimite(obj) {
-
-            // Se bateu na esquerda ou direita
-            if (obj.x <= 0 || obj.x + tamanho >= canvas.width) {
-                obj.vx *= -1; // inverte direção X
+            }
+            function retornaQuadrado(x,y){
+                return{
+                    x: x,
+                    y: y,
+                    vx: velocidade,
+                    vy: 0,
+                    cor: "blue",
+                    atualiza: function(){
+                        this.x += this.vx,
+                        this.y += this.vy;
+                    },
+                    desenha: function(){
+                        ctx.fillStyle = this.cor;
+                        ctx.fillRect(this.x,this.y,20,20);
+                    }
+                }
             }
 
-            // Se bateu no topo ou base
-            if (obj.y <= 0 || obj.y + tamanho >= canvas.height) {
-                obj.vy *= -1; // inverte direção Y
+            function limpar(){
+                ctx.clearRect(0,0,canvas.width,canvas.height);
             }
-        }
+            snake.push(retornaQuadrado(10,10));
+            function animacao(){
+                //limpa
+                limpar();
+                //futa
+                comida.desenha();
+                //desenha snake
+                for(var i=0;i<snake.length;i++){
+                    snake[i].desenha();
+                }
+                //atualiza snake
+                snake[0].atualiza();
+                //detecta colisao
+                if(snake[0].x<=0||snake[0].x+20>=canvas.width||snake[0].y<=0||snake[0].y+20>=canvas.height){
+                    //cancelar game
+                    cancelAnimationFrame(frame);
+                    return;
+                }
+                if(colisao(snake[0],comida)==true){
+                    comida.x = Math.floor(Math.random()*canvas.width) - 20;
+                    comida.y = Math.floor(Math.random()*canvas.height) - 20;
+                }
+                //animacao
+                frame = requestAnimationFrame(animacao);
+            }
 
-        // Função principal da animação
-        function animacao() {
+            animacao();
+            $(document). keydown(function(event){
+                if(event.which==37){
+                    if(snake[0].vx==0){
+                    snake[0].vx = -velocidade;
+                    snake[0].vy = 0;
+                    }
+                } //esquerda
 
-            // Limpa o frame anterior
-            apagaTela();
+                if(event.which==39){
+                    if(snake[0].vx==0){
+                    snake[0].vx = +velocidade;
+                    snake[0].vy = 0;
+                    }
+                } //direita
 
-            // Percorre todos os objetos
-            objetos.forEach(function (obj) {
+                if(event.which==40){
+                    if(snake[0].vy==0){
+                    snake[0].vx = 0;
+                    snake[0].vy = +velocidade;
+                    }
+                } //baixo
 
-                // Atualiza a posição com base na velocidade
-                obj.x += obj.vx;
-                obj.y += obj.vy;
+                if(event.which==38){
+                    if(snake[0].vy==0){
+                    snake[0].vx = 0;
+                    snake[0].vy = -velocidade;
+                    }
+                } //cima
 
-                // Verifica colisão com bordas
-                verificaLimite(obj);
-
-                // Define a cor do quadrado
-                ctx.fillStyle = obj.cor;
-
-                // Desenha o quadrado
-                ctx.fillRect(obj.x, obj.y, tamanho, tamanho);
-            });
-
-            // Chama a animação novamente (loop infinito)
-            requestAnimationFrame(animacao);
-        }
-
-        // Inicia a animação
-        animacao();
-
-        // Evento de clique no botão "Eixo X"
-        $("#btnX").click(function () {
-            // Inverte a velocidade X de todos os objetos
-            objetos.forEach(obj => obj.vx *= -1);
+            })
         });
-
-        // Evento de clique no botão "Eixo Y"
-        $("#btnY").click(function () {
-            // Inverte a velocidade Y de todos os objetos
-            objetos.forEach(obj => obj.vy *= -1);
-        });
-
-        // Evento de tecla pressionada
-        $(document).keydown(function (e) {
-
-            // Seta esquerda (código 37)
-            if (e.which == 37) {
-                objetos.forEach(obj => {
-                    obj.vx = -5; // move para esquerda
-                    obj.vy = 0;  // para movimento vertical
-                });
-            }
-
-            // Seta direita (39)
-            if (e.which == 39) {
-                objetos.forEach(obj => {
-                    obj.vx = 5;  // move para direita
-                    obj.vy = 0;
-                });
-            }
-
-            // Seta cima (38)
-            if (e.which == 38) {
-                objetos.forEach(obj => {
-                    obj.vx = 0;
-                    obj.vy = -5; // move para cima
-                });
-            }
-
-            // Seta baixo (40)
-            if (e.which == 40) {
-                objetos.forEach(obj => {
-                    obj.vx = 0;
-                    obj.vy = 5; // move para baixo
-                });
-            }
-        });
-    });
-</script>
+    </script>
 </body>
 </html>
